@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id Int @id @default(autoincrement())
+
+  name  String @unique
+  email String
+  role  Role   @default(STUDENT)
+
+  profile Profile?
+  teacher Teacher?
+  student Student?
+}
+
+model Profile {
+  id Int @id @default(autoincrement())
+
+  bio       String
+  avatarUrl String?
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Teacher {
+  id Int @id @default(autoincrement())
+
+  fullName String @map("full_name")
+  age Int
+
+  userId  Int      @unique
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courses Course[]
+}
+
+model Student {
+  id Int @id @default(autoincrement())
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
+
+  courseEnrollments CourseEnrollment[]
+}
+
+model Course {
+  id Int @id @default(autoincrement())
+
+  title             String             @unique
+  teacher           Teacher[]
+  courseEnrollments CourseEnrollment[]
+}
+
+model CourseEnrollment {
+  id Int @id @default(autoincrement())
+
+  progress    Float
+  certificate Boolean @default(false)
+
+  studentId Int
+  courseId  Int
+
+  student Student @relation(fields: [studentId], references: [id])
+  course  Course  @relation(fields: [courseId], references: [id])
+
+  @@unique([studentId, courseId])
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+}
