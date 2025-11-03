@@ -48,7 +48,6 @@ export class TeacherService {
             const user = await this.prisma.user.findUnique({ where: { id: dto.userId } })
 
             if (!user) throw new NotFoundException("Not user!");
-
             if (user.role !== Role.TEACHER) throw new BadRequestException("Role tura kelmeydi bunin sabaq beriwge huqiqi joq!")
 
             return await this.prisma.teacher.create({
@@ -93,6 +92,27 @@ export class TeacherService {
                     } : undefined
                 }
             })
+
+        } catch (error) {
+            if (error instanceof NotFoundException) throw error
+
+            throw new InternalServerErrorException("Server error")
+        }
+    }
+
+    async delete(id: number) {
+        try {
+            const teacher = await this.prisma.teacher.findUnique({
+                where: { id },
+                include: {
+                    user: true,
+                    courses: true
+                }
+            })
+
+            if (!teacher) throw new NotFoundException("Teacher not!");
+
+            return await this.prisma.teacher.delete({ where: { id } })
 
         } catch (error) {
             if (error instanceof NotFoundException) throw error
